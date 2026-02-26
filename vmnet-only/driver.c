@@ -485,6 +485,8 @@ VNetFileOpClose(struct inode  *inode, // IN: (unused)
       return -EBADF;
    }
 
+   VNetUserIf_DrainLinkWork(&port->jack);
+
    mutex_lock(&vnetStructureMutex);
    peer = VNetDisconnect(&port->jack);
    VNetRemovePortFromList(port);
@@ -1043,6 +1045,7 @@ VNetSwitchToDifferentPeer(VNetJack *jack,              // IN: jack whose peer is
 
    /* Connected to new peer, so dealloc the old peer */
    if (connectNewToPeerOfJack) {
+      VNetUserIf_DrainLinkWork(jack);
       kref_put(&jack->kref, VNetKrefRelease);
    } else {
       kref_put(&oldPeer->kref, VNetKrefRelease);
