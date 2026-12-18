@@ -8,8 +8,9 @@ MODDIR = /lib/modules/$(VM_UNAME)/misc
 MODINFO = /sbin/modinfo
 DEPMOD = /sbin/depmod
 
-%.tar: FORCE gitcleancheck
-	git archive -o $@ --format=tar HEAD $(@:.tar=-only)
+# .gitignore lists the build products, so the tarballs hold only the sources, without needing git.
+%.tar: FORCE
+	tar -X .gitignore -cf $@ $(@:.tar=-only)
 
 .PHONY: FORCE subdirs $(SUBDIRS) clean tarballs
 
@@ -19,14 +20,6 @@ FORCE:
 
 $(SUBDIRS):
 	$(MAKE) -C $@ $(MAKECMDGOALS)
-
-gitcheck:
-	@git status >/dev/null 2>&1 \
-	     || ( echo "This only works in a git repository."; exit 1 )
-
-gitcleancheck: gitcheck
-	@git diff --exit-code HEAD >/dev/null 2>&1 \
-	     || echo "Warning: tarballs will reflect current HEAD (no uncommited changes)"
 
 retiredcheck:
 	@test -f RETIRED && cat RETIRED || true
